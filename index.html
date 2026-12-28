@@ -5,34 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>色が変わったら押す課題</title>
+<title>色が変わったらタッチする課題</title>
 <style>
 :root{
-  --red:#e53935; --green:#22a06b; --btn:#374151; --btn-d:#1f2937;
+  --red:#e53935; --green:#22a06b;
   --bg:#f4f6fa; --card:#fff; --text:#1f2937; --sub:#6b7280; --line:#e5e7eb; --accent:#2563eb;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;color:var(--text);background:#fff;overflow:hidden;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-#topbar{position:fixed;left:0;right:0;top:0;height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:16px;background:#fff;border-bottom:1px solid var(--line)}
+#topbar{position:fixed;left:0;right:0;top:0;height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:16px;background:#fff;border-bottom:1px solid var(--line);z-index:3}
 #progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent);transition:width .3s}
 #count{font-size:18px;color:var(--sub);font-variant-numeric:tabular-nums}
 #pauseBtn{font-size:16px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
-#area{position:fixed;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(130px + env(safe-area-inset-bottom));background:#fff;overflow:hidden}
-/* 四角の図形 */
-#block{position:absolute;left:0;top:0;display:none;will-change:transform;border-radius:8%;box-shadow:0 0 0 2px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.15)}
-#bottom{position:fixed;left:0;right:0;bottom:0;height:calc(130px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-#hit{width:min(60%,520px);height:92px;border:none;border-radius:24px;background:var(--btn);color:#fff;font-size:34px;font-weight:700;letter-spacing:.1em;box-shadow:0 6px 0 var(--btn-d);touch-action:manipulation;cursor:pointer;transition:transform .05s,box-shadow .05s}
-#hit.pressed{transform:translateY(5px);box-shadow:0 1px 0 var(--btn-d)}
+#area{position:fixed;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:env(safe-area-inset-bottom);background:#fff;overflow:hidden;touch-action:none}
+#block{position:absolute;left:0;top:0;display:none;will-change:transform;border-radius:8%;box-shadow:0 0 0 2px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.15);pointer-events:none}
+#block.tapped{animation:tap .2s}
+@keyframes tap{50%{filter:brightness(1.4)}}
 #toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);padding:14px 32px;border-radius:999px;font-size:38px;font-weight:700;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;white-space:nowrap;z-index:4}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #pauseLayer{position:fixed;inset:0;background:rgba(255,255,255,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:6;font-size:32px;font-weight:700}
 .screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:10;overflow:auto;-webkit-overflow-scrolling:touch;
   padding:calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}
 .card{background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:32px 36px;width:min(640px,100%);margin:auto}
-h1{font-size:26px;margin:0 0 6px;text-align:center}
-.lead{text-align:center;color:var(--sub);margin:0 0 20px;font-size:17px;line-height:1.6}
+h1{font-size:26px;margin:0 0 4px;text-align:center}
+.ver{text-align:center;color:var(--sub);font-size:13px;margin:0 0 14px}
 .demo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px;font-size:18px;color:var(--text)}
 .demo div{display:flex;align-items:center;gap:10px}
 .sq{display:inline-block;width:48px;height:48px;border-radius:8%;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
@@ -80,14 +78,14 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
   <div id="progress"></div>
 </div>
 <div id="area"><div id="block"></div></div>
-<div id="bottom"><button id="hit">押す</button></div>
 <div id="toast"></div>
 <div id="pauseLayer">一時停止中<button class="primary" style="width:240px" id="resumeBtn">再開</button></div>
 
 <!-- 設定画面 -->
 <div id="setup" class="screen">
   <div class="card">
-    <h1>色が変わったら押す課題</h1>
+    <h1>色が変わったらタッチする課題</h1>
+    <p class="ver">版：2026-12-28b</p>
     <div class="demo" id="demo"></div>
 
     <div class="row">
@@ -98,7 +96,7 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
       </div>
     </div>
     <div class="row dm" style="display:none">
-      <div class="label">ダミーの色（押してはいけない色）</div>
+      <div class="label">ダミーの色（タッチしてはいけない色）</div>
       <div class="checks">
         <label><input type="checkbox" id="dmYellow" checked>黄色</label>
         <label><input type="checkbox" id="dmGreen" checked>緑色</label>
@@ -183,14 +181,15 @@ select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px soli
 </div>
 
 <script>
-// ===== 色の設定（変えたいときはここを書き換える） =====
-const BLUE = '#1e40ff';   // 最初の色
-const RED  = '#e53935';   // 押す色
+// ===== 色の設定 =====
+const BLUE = '#1e40ff';
+const RED  = '#e53935';
 const DUMMY = { yellow:{ name:'黄色', code:'#fdd835' }, green:{ name:'緑色', code:'#43a047' } };
 
 const $ = id => document.getElementById(id);
 const area = $('area'), block = $('block'), toast = $('toast');
-const MIN_WINDOW = 1000;  // 変化してから最低この時間(ms)は反応を受け付ける
+const MIN_WINDOW = 1000;  // 変化してから最低この時間(ms)は四角を画面内に残し、タッチを受け付ける
+const HIT_PAD = 0;        // 当たり判定の余裕(px)。0＝四角の上だけ。タッチが難しすぎる場合は 20 などに変える
 
 let game, crossSec, totalTrials, mode, step, useFx, dmRatio, dmColors = [], trialNo = 0;
 let t = null, records = [], falseAlarms = 0, ctx = null, seq = [];
@@ -210,9 +209,9 @@ function updateGameUI(){
   document.querySelectorAll('.dm').forEach(e => e.style.display = g === 'dummy' ? '' : 'none');
   $('stepRow').style.display = $('mode').value === 'adaptive' ? '' : 'none';
   const sq = c => `<span class="sq" style="background:${c}"></span>`;
-  let html = `<div>${sq(BLUE)}→${sq(RED)}になったら「押す」</div>`;
+  let html = `<div>${sq(BLUE)}→${sq(RED)}になったら、四角をタッチ</div>`;
   const ds = selectedDummies();
-  if (g === 'dummy' && ds.length) html += `<div>${sq(BLUE)}→${ds.map(d => sq(d.code)).join('')}のときは押さない</div>`;
+  if (g === 'dummy' && ds.length) html += `<div>${sq(BLUE)}→${ds.map(d => sq(d.code)).join('')}のときはタッチしない</div>`;
   $('demo').innerHTML = html;
   const bad = g === 'dummy' && !ds.length;
   $('warnMsg').textContent = bad ? 'ダミーの色を1つ以上選んでください' : '';
@@ -245,7 +244,6 @@ function shuffle(a){
   for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-// 赤（押す）とダミー（押さない）の順番を作る
 function buildSeq(){
   const n = totalTrials;
   const nd = game === 'dummy' ? Math.min(n - 1, Math.round(n * dmRatio)) : 0;
@@ -254,9 +252,9 @@ function buildSeq(){
   shuffle(seq);
 }
 
-// ---- iPad対策：音・全画面・スリープ防止 ----
+// ---- iPad対策 ----
 function initAudio(){
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}  // 消音スイッチ対策（iPadOS 17以降）
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   if (!ctx) ctx = new AC();
@@ -324,8 +322,8 @@ function tone(freq, delay, dur, vol){
   o.connect(g); g.connect(ctx.destination);
   o.start(t0); o.stop(t0 + dur + 0.05);
 }
-function chime(){ if (!ready()) return; tone(988, 0, 0.4, 0.35); tone(784, 0.2, 0.7, 0.35); }  // ピンポン
-function buzz(){                                                                              // ブー
+function chime(){ if (!ready()) return; tone(988, 0, 0.4, 0.35); tone(784, 0.2, 0.7, 0.35); }
+function buzz(){
   if (!ready()) return;
   const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
   const t0 = ctx.currentTime;
@@ -356,9 +354,11 @@ function nextTrial(){
   const size = rand(0.08, 0.18) * Math.min(W, H);
   const targetX = Math.max(size / 2 + 4, pickRatio() * W);
   const changeFrac = Math.min(0.98, Math.max(0.02, (W + size / 2 - targetX) / (W + size)));
+  const y0 = rand(0, H - size);
   t = {
     kind, toName: to.name, toCode: to.code,
-    x0: W, x1: -size, y0: rand(0, H - size), y1: rand(0, H - size), size,
+    x0: W, x1: -size, y0, y1: rand(0, H - size), size,
+    cx: W + size / 2, cy: y0 + size / 2,
     start: performance.now(), dur: crossSec * 1000 * (W + size) / W, changeFrac,
     changed: false, changeTime: null, changeX: null, done: false
   };
@@ -373,29 +373,42 @@ function stepFrame(now){
   if (!t || t.done) return;
   if (paused){ requestAnimationFrame(stepFrame); return; }
   const p = Math.min((now - t.start) / t.dur, 1);
-  const x = t.x0 + (t.x1 - t.x0) * p;
+  let x = t.x0 + (t.x1 - t.x0) * p;
   const y = t.y0 + (t.y1 - t.y0) * p;
-  block.style.transform = `translate(${x}px, ${y}px)`;
   if (!t.changed && p >= t.changeFrac){
     t.changed = true; t.changeTime = now; t.changeX = x + t.size / 2;
-    block.style.background = t.toCode;   // 色が変わる
+    block.style.background = t.toCode;
   }
+  // 色が変わってから MIN_WINDOW の間は、左端で止めて画面内に残す（タッチできるように）
+  if (t.changed && now - t.changeTime < MIN_WINDOW) x = Math.max(x, 0);
+  t.cx = x + t.size / 2; t.cy = y + t.size / 2;
+  block.style.transform = `translate(${x}px, ${y}px)`;
   if (p >= 1 && t.changed && now - t.changeTime >= MIN_WINDOW){
-    endTrial(t.kind === 'target' ? 'miss' : 'reject', null);   // 押さずに通過
+    endTrial(t.kind === 'target' ? 'miss' : 'reject', null);
     return;
   }
   requestAnimationFrame(stepFrame);
 }
 
-function respond(){
+// ---- タッチの判定（四角の上だけ反応） ----
+area.addEventListener('pointerdown', e => {
+  e.preventDefault();
   if (!running || paused || !t || t.done) return;
+  const r = area.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const half = t.size / 2 + HIT_PAD;
+  if (Math.abs(px - t.cx) > half || Math.abs(py - t.cy) > half) return;   // 四角以外は何もしない
+  block.classList.remove('tapped'); void block.offsetWidth; block.classList.add('tapped');
+  respond();
+});
+
+function respond(){
   if (!t.changed){ falseAlarms++; buzz(); showToast('まだ青です', '#374151'); return; }
   const rt = performance.now() - t.changeTime;
   endTrial(t.kind === 'target' ? 'hit' : 'commission', rt);
 }
 
-// 結果：hit=正反応 / miss=見逃し / commission=ダミーで押した / reject=ダミーで正しく押さなかった
-const RES_JA = { hit:'正反応', miss:'見逃し', commission:'ダミーで押した', reject:'正しく押さない' };
+const RES_JA = { hit:'正反応', miss:'見逃し', commission:'ダミーでタッチ', reject:'正しくタッチしない' };
 function endTrial(res, rt){
   t.done = true;
   block.style.display = 'none';
@@ -403,7 +416,7 @@ function endTrial(res, rt){
   const side = t.changeX < W / 2 ? '左' : '右';
   records.push({ trial: trialNo, kind: t.kind, color: t.toName, res, rt: rt ? Math.round(rt) : '', side,
                  xRatio: (t.changeX / W).toFixed(2), level: mode === 'adaptive' ? level.toFixed(2) : '' });
-  if (mode === 'adaptive' && t.kind === 'target'){   // 適応はで赤の試行だけで動かす
+  if (mode === 'adaptive' && t.kind === 'target'){
     level = res === 'hit' ? Math.max(0.05, level - step.L) : Math.min(0.9, level + step.R);
     minLevel = Math.min(minLevel, level);
   }
@@ -411,8 +424,8 @@ function endTrial(res, rt){
   if (ok) chime(); else buzz();
   updateProgress();
   const msg = res === 'hit' ? 'OK！'
-            : res === 'reject' ? 'OK！（押さない色）'
-            : res === 'commission' ? `${t.toName}は押しません`
+            : res === 'reject' ? 'OK！（タッチしない色）'
+            : res === 'commission' ? `${t.toName}はタッチしません`
             : (side === '左' ? '← 左側で見逃し' : '見逃し');
   showToast(msg, ok ? '#22a06b' : '#374151');
   setTimeout(nextTrial, rand(900, 1600));
@@ -445,15 +458,6 @@ $('resumeBtn').onclick = () => setPause(false);
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 window.addEventListener('orientationchange', () => setPause(true));
 
-function press(){
-  const b = $('hit');
-  b.classList.add('pressed');
-  setTimeout(() => b.classList.remove('pressed'), 100);
-  respond();
-}
-$('hit').addEventListener('pointerdown', e => { e.preventDefault(); press(); });
-document.addEventListener('keydown', e => { if (e.code === 'Space' && running){ e.preventDefault(); press(); } });
-
 // ---- 結果 ----
 function showResult(){
   running = false;
@@ -470,32 +474,33 @@ function showResult(){
     const r = records.filter(d => d.kind === 'dummy' && d.side === side), c = r.filter(d => d.res === 'commission');
     return `<div class="side"><h3>${side}半分で変化</h3>
       <div class="big">${c.length} / ${r.length}</div>
-      <div class="small">ダミー色で押してしまった回数</div></div>`;
+      <div class="small">ダミー色でタッチしてしまった回数</div></div>`;
   };
   const dummyHtml = game === 'dummy'
-    ? `<p class="lead">ダミー色（${dmColors.map(d => d.name).join('・')}）への反応</p><div class="sides">${dcard('左')}${dcard('右')}</div>` : '';
+    ? `<p style="text-align:center;color:#6b7280">ダミー色（${dmColors.map(d => d.name).join('・')}）への反応</p><div class="sides">${dcard('左')}${dcard('右')}</div>` : '';
   const adaptInfo = mode === 'adaptive'
     ? `<br>適応モード（左${Math.round(step.L * 100)}%／右${Math.round(step.R * 100)}%）：最も左の到達位置 ${minLevel.toFixed(2)}／終了時 ${level.toFixed(2)}（0=左端, 1=右端）` : '';
   $('summary').innerHTML =
-    `<p class="lead">正反応率（赤に変わったときに押せた割合）</p>
+    `<p style="text-align:center;color:#6b7280">正反応率（赤に変わったときにタッチできた割合）</p>
      <div class="sides">${card('左')}${card('右')}</div>
      ${dummyHtml}
-     <p class="small" style="text-align:center">お手つき（青のときに押した回数）：${falseAlarms}${adaptInfo}</p>`;
+     <p class="small" style="text-align:center">お手つき（青のときにタッチ）：${falseAlarms}回${adaptInfo}</p>`;
   $('result').style.display = 'flex';
   exitFS(); releaseAwake();
 }
 
-// ---- CSV（iPadは共有メニュー、パソコンはダウンロード） ----
+// ---- CSV ----
 $('csvBtn').onclick = () => {
-  const head = [`ゲーム,${game === 'dummy' ? 'ダミー色あり' : '追視'}`, `速さ(横断秒),${crossSec}`, `位置モード,${mode}`];
+  const head = [`ゲーム,${game === 'dummy' ? 'ダミー色あり' : '追視'}`, `反応方法,四角を直接タッチ`,
+                `速さ(横断秒),${crossSec}`, `位置モード,${mode}`];
   if (mode === 'adaptive') head.push(`刻み幅(左%/右%),${Math.round(step.L * 100)}/${Math.round(step.R * 100)}`);
   if (game === 'dummy') head.push(`ダミーの色,${dmColors.map(d => d.name).join('・')}`, `ダミーの割合,${dmRatio}`);
   head.push(`お手つき,${falseAlarms}`);
   const lines = head.concat(['', '試行,種類,変わった色,結果,反応時間ms,左右,変化位置(0左-1右),適応レベル'])
-    .concat(records.map(d => [d.trial, d.kind === 'target' ? '赤(押す)' : 'ダミー', d.color, RES_JA[d.res], d.rt, d.side, d.xRatio, d.level].join(',')));
+    .concat(records.map(d => [d.trial, d.kind === 'target' ? '赤(タッチ)' : 'ダミー', d.color, RES_JA[d.res], d.rt, d.side, d.xRatio, d.level].join(',')));
   const csv = '\uFEFF' + lines.join('\r\n');
   const dt = new Date(), p2 = n => String(n).padStart(2, '0');
-  const name = `color_${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}.csv`;
+  const name = `touch_${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}.csv`;
   const blob = new Blob([csv], {type: 'text/csv'});
   try{
     const file = new File([blob], name, {type: 'text/csv'});
@@ -506,11 +511,9 @@ $('csvBtn').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
-// ---- iPadの誤操作防止 ----
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 
-// ---- オフライン用 ----
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('./sw.js');
 }
